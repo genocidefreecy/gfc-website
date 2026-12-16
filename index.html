@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Genocide-Free Cyprus — v119</title>
+<title>Genocide-Free Cyprus — v120</title>
 <style>
   /* ============================================================
      GENOCIDE-FREE CYPRUS — v12, rebuilt from scratch.
@@ -124,6 +124,11 @@
   .hero .wrap{position:relative;z-index:1}
   @media (max-width:600px){.hero .wrap{padding:0 1.25rem}}
   .hero .kicker{font-size:.9rem;letter-spacing:.06em;color:#A8CBB4;margin-bottom:.6rem}
+  .hero-topics{margin-bottom:2.4rem;padding-bottom:.9rem;border-bottom:1px solid rgba(237,239,234,.16)}
+  .hero-topics-title{font-size:.8rem;font-weight:700;color:#A8CBB4;margin-bottom:.5rem}
+  .hero-topics-list{display:flex;flex-wrap:wrap;gap:.3rem 1.15rem}
+  .hero-topics-list a{color:rgba(237,239,234,.72);font-size:.88rem;text-decoration:none}
+  .hero-topics-list a:hover,.hero-topics-list a:focus-visible{color:#fff;text-decoration:underline;text-underline-offset:3px}
   .hero h1{
     font-family:var(--serif);
     font-size:clamp(1.2rem,6.2vw,3.6rem);
@@ -348,12 +353,26 @@
 <header class="hero">
   <div class="hero-bg" aria-hidden="true"></div>
   <div class="wrap">
+    <div class="hero-topics">
+      <p class="hero-topics-title">Read our writing</p>
+      <nav class="hero-topics-list" aria-label="Article topics">
+        <a href="#" data-topic-jump="all">All topics</a>
+        <a href="#" data-topic-jump="local">Local</a>
+        <a href="#" data-topic-jump="international">International</a>
+        <a href="#" data-topic-jump="analysis">Analysis</a>
+        <a href="#" data-topic-jump="culture">Culture</a>
+        <a href="#" data-topic-jump="alliance">3+1 Alliance</a>
+        <a href="#" data-topic-jump="imperialism">British Imperialism</a>
+        <a href="#" data-topic-jump="usempire">US Empire</a>
+        <a href="#" data-topic-jump="warcrimes">Israeli War Crimes</a>
+        <a href="#" data-topic-jump="investigation">Investigation</a>
+      </nav>
+    </div>
     <p class="kicker">Genocide-Free Cyprus</p>
     <h1>Resist Militarisation.<br>Build Collective Power.</h1>
     <p class="lead">Mobilise against militarisation. Challenge the policies driving poverty, violence and inequality. Organise, resist and fight for a future rooted in peace and justice.</p>
     <div class="hero-ctas">
       <a class="btn btn-solid" href="#" data-goto="action">Sign &amp; share</a>
-      <a class="btn btn-ghost" href="#" data-goto="articles">Read our writing</a>
     </div>
   </div>
 </header>
