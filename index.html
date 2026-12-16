@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Genocide-Free Cyprus — v118</title>
+<title>Genocide-Free Cyprus — v119</title>
 <style>
   /* ============================================================
      GENOCIDE-FREE CYPRUS — v12, rebuilt from scratch.
@@ -85,9 +85,11 @@
   /* ================= HEADER SEARCH ================= */
   .nav-actions{display:flex;align-items:center;gap:.5rem}
   .search-btn svg{width:16px;height:16px;flex:none}
+  .search-btn{min-width:13rem;justify-content:flex-start;color:var(--ink-soft)}
+  .search-btn span{font-weight:400}
   .search-panel{
     position:absolute;top:calc(100% + 6px);right:1.25rem;
-    width:min(36rem,calc(100vw - 2.5rem));
+    width:min(30rem,calc(100vw - 2.5rem));
     background:var(--paper-raised);
     border:1px solid var(--line);border-radius:12px;
     box-shadow:0 10px 26px rgba(18,51,47,.14);
@@ -111,7 +113,7 @@
   .search-results .r-title{font-weight:700;font-size:.95rem;margin-top:.1rem}
   .search-results .r-snip{font-size:.85rem;color:var(--ink-soft);margin-top:.15rem}
   .search-empty{font-size:.9rem;color:var(--ink-soft);padding:.5rem .6rem}
-  @media (max-width:600px){.search-btn span{display:none}}
+  @media (max-width:600px){.search-btn{min-width:0}.search-btn span{display:none}}
 
   /* ================= HERO ================= */
   .hero{position:relative;overflow:hidden;background:var(--hero-red);color:#EDEFEA;padding:4.5rem 0 4rem}
