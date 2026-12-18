@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Genocide-Free Cyprus — v124</title>
+<title>Genocide-Free Cyprus — v125</title>
 <style>
   /* ============================================================
      GENOCIDE-FREE CYPRUS — v12, rebuilt from scratch.
@@ -133,6 +133,14 @@
     background:rgba(237,239,234,.07);
   }
   .hero-topics-list a:hover,.hero-topics-list a:focus-visible{color:#EDEFEA;background:rgba(237,239,234,.14)}
+  @media (max-width:600px){
+    /* topics slide through on one line instead of wrapping tall */
+    .hero-topics-list{flex-wrap:nowrap;overflow-x:auto;gap:.4rem;padding-bottom:.2rem;scrollbar-width:none}
+    .hero-topics-list::-webkit-scrollbar{display:none}
+    .hero-topics-list a{flex:none;white-space:nowrap}
+    /* content uses more of the phone screen: smaller side gaps */
+    main.wrap{max-width:100%;padding:0 1rem}
+  }
   .hero h1{
     font-family:var(--serif);
     font-size:clamp(1.2rem,6.2vw,3.6rem);
@@ -522,7 +530,8 @@
     </div>
     <p class="no-posts muted" hidden>No articles under this topic yet — check back soon.</p>
 
-        space-separated) and a clickable chip per topic. Duplicate an <article>
+    <!--EDIT: posts — each post's data-topic lists its topics,
+        space-separated, and a clickable chip per topic. Duplicate an <article>
         block for each new post.-->
     <h3 class="subhead">Archive — earlier writing</h3>
     <p class="muted">Earlier statements and writing from before this site launched, dated as they were published — newest first.</p>
