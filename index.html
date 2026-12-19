@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Genocide-Free Cyprus — v136</title>
+<title>Genocide-Free Cyprus — v137</title>
 <style id="leaflet-css">/* required styles */
 
 .leaflet-pane,
@@ -941,6 +941,10 @@ svg.leaflet-image-layer.leaflet-interactive path {
   .fl-hud .hud-note{font-size:.78rem;color:var(--ink-soft);margin-top:.4rem}
   @media (max-width:600px){
     #page-flights .wrap{padding:0}
+    .fl-hud{left:.4rem;right:.4rem;bottom:.4rem;padding:.3rem .5rem}
+    .fl-hud .hud-time{font-size:.72rem}
+    .fl-hud button{font-size:.72rem;padding:.15rem .5rem}
+    .fl-hud .hud-bar{height:4px;margin-top:.35rem}
     #page-flights #flight-map{height:48vh;min-height:16rem;width:100vw;margin-left:calc(50% - 50vw);border-radius:0;border-left:none;border-right:none}
     #page-flights #flight-info{margin:1rem 0 0}
     #page-flights .flight-list{margin:.8rem 0 0}
@@ -1881,7 +1885,7 @@ Sincerely,
   };
   const EVENT_LINKS={g280:'Read the write-up in the Archive',kc46a:'Read the write-up in the Archive',yemen:'Read the write-up in the Archive'};
   const EVENT_TARGET={g280:'g280',kc46a:'kc46a',yemen:'voyager'};
-  let flightMap=null,flightLayers=null,flightOp='all',flightDate='all',flightGrp=null,flightAnim=null;
+  let flightMap=null,flightLayers=null,flightOp='all',flightDate='all',flightGrp=null,flightAnim=null,flightSeq=[],hudSortie=null;
   const flightDates=[...new Set(MOVEMENTS.map(m=>m.date+'|'+m.dshort))].map(x=>{const [d,sh]=x.split('|');return {d,sh};});
   function initFlightMap(){
     if(flightMap||typeof L==='undefined')return;
@@ -1938,6 +1942,17 @@ Sincerely,
       b.addEventListener('click',()=>selectGroup(g));
       document.getElementById('flight-list').appendChild(b);
     });
+    flightSeq=[];
+    Object.keys(FLIGHT_GROUPS).forEach(g=>{
+      const meta=FLIGHT_GROUPS[g];
+      if(flightOp!=='all'&&meta.op!==flightOp)return;
+      sortiesFor(g).forEach(m=>flightSeq.push(m));
+    });
+    flightSeq.sort((a,b)=>{
+      const ta=new Date(a.date+' '+(a.time||'').replace(' UTC','')).getTime()||8e15;
+      const tb=new Date(b.date+' '+(b.time||'').replace(' UTC','')).getTime()||8e15;
+      return ta-tb;
+    });
   }
   function closeInfo(){const info=document.getElementById('flight-info');info.hidden=true;const h=document.getElementById('fl-hud');if(h)h.hidden=true;flightGrp=null;}
   function stopAnim(){
@@ -1988,19 +2003,32 @@ Sincerely,
     if(!hud)return;
     stopAnim();
     hud.hidden=false;
-    hud.innerHTML='<div class="hud-row"><span class="hud-time" id="hud-time">'+m.dl+(m.time?' · '+m.time:'')+'</span>'
+    hudSortie=m;
+    hud.innerHTML='<div class="hud-row"><span class="hud-btns"><button type="button" id="hud-prev" aria-label="Previous flight">‹</button><button type="button" id="hud-next" aria-label="Next flight">›</button></span>'
+      +'<span class="hud-time" id="hud-time">'+m.dl+(m.time?' · '+m.time:'')+'</span>'
       +'<span class="hud-btns"><button type="button" class="hud-main" id="hud-play">Play</button>'
       +'<button type="button" id="hud-speed">1×</button>'
       +'<button type="button" id="hud-restart">Restart</button></span></div>'
       +'<div class="hud-bar"><i id="hud-fill" style="width:0"></i></div>';
+    document.getElementById('hud-prev').onclick=()=>gotoFlight(-1);
+    document.getElementById('hud-next').onclick=()=>gotoFlight(1);
     document.getElementById('hud-play').onclick=()=>playSortie(m,col,true);
     document.getElementById('hud-speed').onclick=()=>{hudSpeed=hudSpeed===1?2:hudSpeed===2?4:1;document.getElementById('hud-speed').textContent=hudSpeed+'×';};
     document.getElementById('hud-restart').onclick=()=>playSortie(m,col,true);
     hud.dataset.grp=m.grp;hud.dataset.cs=m.cs;hud.dataset.date=m.date;hud.dataset.time=m.time;hud.dataset.dur=m.dur;hud.dataset.col=col;
   }
   let hudSpeed=1;
+  function gotoFlight(dir){
+    if(!flightSeq.length)return;
+    let i=flightSeq.indexOf(hudSortie);
+    i=(i+dir+flightSeq.length)%flightSeq.length;
+    const m=flightSeq[i];
+    if(flightGrp!==m.grp)selectGroup(m.grp);
+    playSortie(m,FLIGHT_OP[FLIGHT_GROUPS[m.grp].op].color,true);
+  }
   function playSortie(m,col,fromHud){
     stopAnim();
+    hudSortie=m;
     const hud=document.getElementById('fl-hud');
     if(!hud)return;
     hud.hidden=false;
@@ -2038,7 +2066,7 @@ Sincerely,
           const f=segs[i]?dist/segs[i]:1;
           const a=m.path[i],b=m.path[i+1];
           pt=[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f];
-          ang=Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI+90;
+          ang=Math.atan2(-(b[1]-a[1]),b[0]-a[0])*180/Math.PI+90;
           break;
         }
         dist-=segs[i];
