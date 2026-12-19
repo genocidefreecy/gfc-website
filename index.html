@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Genocide-Free Cyprus — v127</title>
+<title>Genocide-Free Cyprus — v128</title>
 <style>
   /* ============================================================
      GENOCIDE-FREE CYPRUS — v12, rebuilt from scratch.
@@ -247,8 +247,8 @@
   /* newest archive piece: full width, text left, image right */
   .archive-featured{display:grid;grid-template-columns:1.15fr .85fr;gap:1.6rem;align-items:center}
   .archive-featured h3{font-size:1.55rem;line-height:1.15}
-  .archive-featured .archive-img{margin:0;height:100%;max-height:280px;object-fit:cover}
-  .archive-item > img.archive-img{margin:.2rem 0 .7rem}
+  .archive-featured .archive-img{margin:0;height:100%;min-height:300px;max-height:380px;object-fit:cover}
+  .archive-item > img.archive-img{margin:.2rem 0 .7rem;width:100%;max-width:none}
   /* the rest: two per row */
   .archive-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.25rem;margin-top:1.25rem}
   .archive-grid .archive-item{margin-top:0}
@@ -259,7 +259,7 @@
   }
   #reader-body h3{font-size:1.5rem;margin:.4rem 0 1.2rem}
   #reader-body p{margin:1.05rem 0}
-  #reader-body .archive-img{width:100%;max-width:30rem;border-radius:10px;margin:1.5rem auto 2.2rem;display:block}
+  #reader-body .archive-img{width:100%;max-width:42rem;border-radius:10px;margin:1.5rem auto 2.2rem;display:block}
   #reader-body ul{margin:1.05rem 0 1.3rem;padding-left:2.4rem}
   #reader-body li{margin:.45rem 0}
   #reader-body li::marker{color:var(--accent)}
