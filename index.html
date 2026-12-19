@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Genocide-Free Cyprus — v131</title>
+<title>Genocide-Free Cyprus — v132</title>
 <style id="leaflet-css">/* required styles */
 
 .leaflet-pane,
@@ -909,6 +909,10 @@ svg.leaflet-image-layer.leaflet-interactive path {
   .flight-filters button{font:inherit;font-size:.9rem;font-weight:700;color:var(--ink-soft);background:var(--paper-raised);border:1px solid var(--line);border-radius:999px;padding:.35rem 1rem;cursor:pointer}
   .flight-filters button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
   #flight-map{height:68vh;min-height:26rem;border-radius:12px;border:1px solid var(--line);background:#DCE3DC;z-index:0}
+  .flight-dates{display:flex;gap:.4rem;overflow-x:auto;padding-bottom:.3rem;margin:0 0 .8rem;scrollbar-width:none}
+  .flight-dates::-webkit-scrollbar{display:none}
+  .flight-dates button{flex:none;font:inherit;font-size:.85rem;font-weight:700;color:var(--ink-soft);background:var(--paper-raised);border:1px solid var(--line);border-radius:999px;padding:.3rem .85rem;cursor:pointer}
+  .flight-dates button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
   .flight-list{margin-top:1rem;display:grid;gap:.45rem}
   .flight-list button{display:block;width:100%;text-align:left;font:inherit;font-size:.92rem;background:var(--paper-raised);border:1px solid var(--line);border-radius:10px;padding:.55rem .8rem;cursor:pointer}
   .flight-list button:hover{border-color:var(--accent)}
@@ -921,6 +925,19 @@ svg.leaflet-image-layer.leaflet-interactive path {
   #flight-info .fi-src{font-size:.82rem;color:var(--ink-soft);margin-top:.6rem}
   #flight-info ul{margin:.5rem 0 .2rem;padding-left:1.4rem}
   #flight-info li{margin:.35rem 0}
+  #flight-info .fi-sorties{list-style:none;margin:.6rem 0 0;padding:0}
+  #flight-info .fi-sorties li{display:flex;align-items:center;justify-content:space-between;gap:.8rem;border-top:1px solid var(--line);padding:.45rem 0;margin:0}
+  #flight-info .fi-sorties .fl-play{flex:none;font:inherit;font-size:.8rem;font-weight:700;color:var(--accent);background:none;border:1px solid var(--accent);border-radius:999px;padding:.2rem .8rem;cursor:pointer}
+  #flight-info .fi-sorties .fl-play[aria-pressed="true"]{background:var(--accent);color:#fff}
+  .fl-hud{margin-top:.8rem;border:1px solid var(--line);border-radius:10px;background:#fff;padding:.7rem .9rem}
+  .fl-hud .hud-row{display:flex;align-items:center;justify-content:space-between;gap:.6rem;flex-wrap:wrap}
+  .fl-hud .hud-time{font-weight:700;font-variant-numeric:tabular-nums}
+  .fl-hud .hud-btns{display:flex;gap:.4rem}
+  .fl-hud button{font:inherit;font-size:.82rem;font-weight:700;border:1px solid var(--line);border-radius:8px;background:var(--paper-raised);padding:.25rem .7rem;cursor:pointer}
+  .fl-hud button.hud-main{background:var(--accent);border-color:var(--accent);color:#fff}
+  .fl-hud .hud-bar{height:6px;border-radius:3px;background:var(--line);margin-top:.6rem;overflow:hidden}
+  .fl-hud .hud-bar i{display:block;height:100%;background:var(--accent);width:0}
+  .fl-hud .hud-note{font-size:.78rem;color:var(--ink-soft);margin-top:.4rem}
   .op-IL{color:var(--logo-red)}
   .op-US{color:#1F5FA8}
   .op-UK{color:var(--logo-green)}
@@ -1540,6 +1557,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
         <button data-fop="US" aria-pressed="false">US</button>
         <button data-fop="UK" aria-pressed="false">UK</button>
       </div>
+      <div class="flight-dates" id="flight-dates" role="group" aria-label="Filter by date"></div>
       <div id="flight-map" role="img" aria-label="Map of military flights through Cyprus and the region"></div>
       <div id="flight-info" hidden></div>
       <div id="flight-list" class="flight-list"></div>
@@ -1788,55 +1806,39 @@ Sincerely,
   }
   searchInput.addEventListener('input',()=>renderSearch(searchInput.value));
 
-  // ================= FLIGHT LOG =================
+// ================= FLIGHT LOG =================
   const FLIGHT_OP={IL:{name:'Israeli',color:'#B30C0D'},US:{name:'US',color:'#1F5FA8'},UK:{name:'UK',color:'#3F6F46'}};
+  const FLIGHT_GROUPS={
+    g280:{title:'IAI G280 surveillance flights',op:'IL',cat:'Surveillance',
+      source:'Approximate tracks from ADS-B captures via Flightradar24'},
+    kc46a:{title:'KC-46A “Gideon” to Paphos',op:'IL',cat:'Refuelling',
+      source:'Approximate track from ADS-B captures, as reported by Declassified UK'},
+    voyager:{title:'RAF Voyager refuelling corridor',op:'UK',cat:'Refuelling',
+      source:'Approximate corridor from published ADS-B reporting by Declassified UK'}
+  };
   const MOVEMENTS=[
-    {id:'g280-1116-a',op:'IL',callsign:'BDK01',aircraft:'IAI G280',cat:'Surveillance',
-     date:'16 November 2026',time:'05:04 UTC',
-     title:'G280 surveillance sortie from Larnaca',
-     path:[[34.875, 33.625], [34.72, 33.72], [34.52, 33.86], [34.38, 33.98], [34.3, 34.1], [34.36, 34.22], [34.52, 34.18], [34.68, 34.0], [34.78, 33.82], [34.875, 33.625]],
-     approx:true,
-     source:'Approximate track from ADS-B captures via Flightradar24',
-     events:[{d:'First of two G280 surveillance sorties tracked from Larnaca this day.',link:'g280'}]},
-    {id:'g280-1116-b',op:'IL',callsign:'BDK02',aircraft:'IAI G280',cat:'Surveillance',
-     date:'16 November 2026',time:'10:48 UTC',
-     title:'G280 surveillance sortie from Larnaca',
-     path:[[34.875, 33.625], [34.7, 33.66], [34.48, 33.72], [34.32, 33.8], [34.24, 33.94], [34.3, 34.08], [34.48, 34.12], [34.66, 34.04], [34.8, 33.84], [34.875, 33.625]],
-     approx:true,
-     source:'Approximate track from ADS-B captures via Flightradar24',
-     events:[{d:'Second G280 sortie tracked from Larnaca this day.',link:'g280'}]},
-    {id:'g280-1117-a',op:'IL',callsign:'BDK01',aircraft:'IAI G280',cat:'Surveillance',
-     date:'17 November 2026',time:'05:24 UTC',
-     title:'G280 surveillance sortie from Larnaca',
-     path:[[34.875, 33.625], [34.74, 33.76], [34.56, 33.9], [34.42, 34.04], [34.38, 34.18], [34.48, 34.28], [34.64, 34.22], [34.76, 34.02], [34.84, 33.82], [34.875, 33.625]],
-     approx:true,
-     source:'Approximate track from ADS-B captures via Flightradar24',
-     events:[{d:'First of two G280 surveillance sorties tracked from Larnaca this day.',link:'g280'}]},
-    {id:'g280-1117-b',op:'IL',callsign:'BDK02',aircraft:'IAI G280',cat:'Surveillance',
-     date:'17 November 2026',time:'10:26 UTC',
-     title:'G280 surveillance sortie from Larnaca',
-     path:[[34.875, 33.625], [34.68, 33.7], [34.44, 33.78], [34.26, 33.9], [34.2, 34.06], [34.3, 34.2], [34.5, 34.24], [34.7, 34.12], [34.82, 33.88], [34.875, 33.625]],
-     approx:true,
-     source:'Approximate track from ADS-B captures via Flightradar24',
-     events:[{d:'Second G280 sortie tracked from Larnaca this day.',link:'g280'}]},
-    {id:'kc46a-1013',op:'IL',callsign:'IAF KC-46A “Gideon”',aircraft:'Boeing KC-46A Pegasus',cat:'Refuelling',
-     date:'13 October 2026',time:'—',
-     title:'KC-46A refuelling aircraft flies covertly to Paphos',
-     path:[[34.875,33.625],[34.80,33.40],[34.72,33.05],[34.66,32.75],[34.675,32.476]],
-     approx:true,
-     source:'Approximate track from ADS-B captures, as reported by Declassified UK',
-     events:[{d:'Newly delivered IAI KC-46A “Gideon” refuelling aircraft travels from Larnaca to Paphos Airport with its transponder largely dark.',link:'kc46a'}]},
-    {id:'raf-voyager-1107',op:'UK',callsign:'RAF Voyager',aircraft:'Airbus Voyager KC2/KC3',cat:'Refuelling',
-     date:'7 November 2026',time:'ongoing pattern',
-     title:'RAF Voyager refuelling corridor from Akrotiri',
-     path:[[34.592,33.023],[34.55,33.60],[34.58,34.40],[34.66,35.20],[34.72,35.90]],
-     approx:true,
-     source:'Approximate corridor from published ADS-B reporting by Declassified UK',
-     events:[{d:'Up to 20 RAF Voyager refuelling sorties dispatched from RAF Akrotiri in support of the bombing of Yemen, using Cypriot airspace and facilities.',link:'yemen'}]}
+    {grp:'g280',callsign:'BDK01',date:'16 November 2026',dshort:'16 Nov',time:'05:04 UTC',dur:120,
+     label:'Sortie 1 · morning orbit',path:[[34.875,33.625],[34.72,33.72],[34.52,33.86],[34.38,33.98],[34.30,34.10],[34.36,34.22],[34.52,34.18],[34.68,34.00],[34.78,33.82],[34.875,33.625]]},
+    {grp:'g280',callsign:'BDK02',date:'16 November 2026',dshort:'16 Nov',time:'10:48 UTC',dur:120,
+     label:'Sortie 2 · midday orbit',path:[[34.875,33.625],[34.70,33.66],[34.48,33.72],[34.32,33.80],[34.24,33.94],[34.30,34.08],[34.48,34.12],[34.66,34.04],[34.80,33.84],[34.875,33.625]]},
+    {grp:'g280',callsign:'BDK01',date:'17 November 2026',dshort:'17 Nov',time:'05:24 UTC',dur:120,
+     label:'Sortie 3 · morning orbit',path:[[34.875,33.625],[34.74,33.76],[34.56,33.90],[34.42,34.04],[34.38,34.18],[34.48,34.28],[34.64,34.22],[34.76,34.02],[34.84,33.82],[34.875,33.625]]},
+    {grp:'g280',callsign:'BDK02',date:'17 November 2026',dshort:'17 Nov',time:'10:26 UTC',dur:120,
+     label:'Sortie 4 · midday orbit',path:[[34.875,33.625],[34.68,33.70],[34.44,33.78],[34.26,33.90],[34.20,34.06],[34.30,34.20],[34.50,34.24],[34.70,34.12],[34.82,33.88],[34.875,33.625]]},
+    {grp:'kc46a',callsign:'IAF KC-46A “Gideon”',date:'13 October 2026',dshort:'13 Oct',time:'',dur:40,
+     label:'Larnaca to Paphos, transponder largely dark',path:[[34.875,33.625],[34.80,33.40],[34.72,33.05],[34.66,32.75],[34.675,32.476]]},
+    {grp:'voyager',callsign:'RAF Voyager',date:'7 November 2026',dshort:'7 Nov',time:'ongoing pattern',dur:180,
+     label:'Akrotiri to the Levant coast refuelling corridor',path:[[34.592,33.023],[34.55,33.60],[34.58,34.40],[34.66,35.20],[34.72,35.90]]}
   ];
+  const FLIGHT_EVENTS={
+    g280:[{d:'Four G280 surveillance sorties tracked from Larnaca over two days, circling off the south coast.',link:'g280'}],
+    kc46a:[{d:'Newly delivered IAI KC-46A “Gideon” refuelling aircraft travels from Larnaca to Paphos Airport with its transponder largely dark.',link:'kc46a'}],
+    voyager:[{d:'Up to 20 RAF Voyager refuelling sorties dispatched from RAF Akrotiri in support of the bombing of Yemen, using Cypriot airspace and facilities.',link:'yemen'}]
+  };
   const EVENT_LINKS={g280:'Read the write-up in the Archive',kc46a:'Read the write-up in the Archive',yemen:'Read the write-up in the Archive'};
-  const EVENT_TARGET={g280:'g280-1116-a',kc46a:'kc46a-1013',yemen:'raf-voyager-1107'};
-  let flightMap=null,flightLayers=null,flightFilter='all',flightSel=null;
+  const EVENT_TARGET={g280:'g280',kc46a:'kc46a',yemen:'voyager'};
+  let flightMap=null,flightLayers=null,flightOp='all',flightDate='all',flightGrp=null,flightAnim=null;
+  const flightDates=[...new Set(MOVEMENTS.map(m=>m.date+'|'+m.dshort))].map(x=>{const [d,sh]=x.split('|');return {d,sh};});
   function initFlightMap(){
     if(flightMap||typeof L==='undefined')return;
     flightMap=L.map('flight-map',{scrollWheelZoom:false}).setView([34.75,33.9],7);
@@ -1845,58 +1847,167 @@ Sincerely,
       maxZoom:12
     }).addTo(flightMap);
     flightLayers=L.layerGroup().addTo(flightMap);
+    buildDateStrip();
     drawFlights();
+  }
+  function buildDateStrip(){
+    const bar=document.getElementById('flight-dates');
+    bar.innerHTML='';
+    const mk=(label,val)=>{
+      const b=document.createElement('button');b.type='button';b.textContent=label;
+      b.setAttribute('aria-pressed',String(flightDate===val));
+      b.addEventListener('click',()=>{flightDate=val;buildDateStrip();drawFlights();stopAnim();closeInfo();});
+      bar.appendChild(b);
+    };
+    mk('All dates','all');
+    flightDates.forEach(x=>mk(x.sh,x.d));
+  }
+  function sortiesFor(grp){
+    return MOVEMENTS.filter(m=>m.grp===grp&&(flightDate==='all'||m.date===flightDate));
   }
   function drawFlights(){
     if(!flightLayers)return;
     flightLayers.clearLayers();
     document.getElementById('flight-list').innerHTML='';
-    MOVEMENTS.forEach(m=>{
-      if(flightFilter!=='all'&&m.op!==flightFilter)return;
-      const col=FLIGHT_OP[m.op].color;
-      const pl=L.polyline(m.path,{color:col,weight:3,opacity:.85}).addTo(flightLayers);
-      L.circleMarker(m.path[0],{radius:4,color:col,fillColor:'#fff',fillOpacity:1,weight:2}).addTo(flightLayers);
-      const end=L.circleMarker(m.path[m.path.length-1],{radius:7,color:col,fillColor:col,fillOpacity:.9,weight:2}).addTo(flightLayers);
-      [pl,end].forEach(l=>l.on('click',()=>selectFlight(m.id)));
-      pl.bindTooltip(m.title+' — '+m.date,{sticky:true});
-      addFlightListItem(m,col);
+    Object.keys(FLIGHT_GROUPS).forEach(g=>{
+      const meta=FLIGHT_GROUPS[g];
+      if(flightOp!=='all'&&meta.op!==flightOp)return;
+      const sorties=sortiesFor(g);
+      if(!sorties.length)return;
+      const col=FLIGHT_OP[meta.op].color;
+      const shown=flightDate==='all'?[sorties[sorties.length-1]]:sorties;
+      shown.forEach(m=>{
+        const pl=L.polyline(m.path,{color:col,weight:flightGrp===g?4:3,opacity:flightGrp&&flightGrp!==g?.35:.85,dashArray:flightGrp===g?null:null}).addTo(flightLayers);
+        L.circleMarker(m.path[0],{radius:4,color:col,fillColor:'#fff',fillOpacity:1,weight:2}).addTo(flightLayers);
+        const end=L.circleMarker(m.path[m.path.length-1],{radius:7,color:col,fillColor:col,fillOpacity:.9,weight:2}).addTo(flightLayers);
+        [pl,end].forEach(l=>l.on('click',()=>selectGroup(g)));
+        pl.bindTooltip(meta.title+' — '+m.date,{sticky:true});
+      });
+      const first=sorties[0],last=sorties[sorties.length-1];
+      const range=sorties.length>1?first.dshort+' – '+last.dshort:first.dshort;
+      const b=document.createElement('button');
+      b.type='button';
+      b.innerHTML='<p class="fl-op op-'+meta.op+'"></p><p class="fl-title"></p><p class="fl-meta"></p>';
+      b.querySelector('.fl-op').textContent=FLIGHT_OP[meta.op].name.toUpperCase();
+      b.querySelector('.fl-title').textContent=meta.title;
+      b.querySelector('.fl-meta').textContent=(sorties.length>1?sorties.length+' sorties · ':'')+range+' · '+meta.cat;
+      b.addEventListener('click',()=>selectGroup(g));
+      document.getElementById('flight-list').appendChild(b);
     });
   }
-  function addFlightListItem(m,col){
-    const b=document.createElement('button');
-    b.type='button';
-    b.innerHTML='<p class="fl-op op-'+m.op+'"></p><p class="fl-title"></p><p class="fl-meta"></p>';
-    b.querySelector('.fl-op').textContent=FLIGHT_OP[m.op].name.toUpperCase();
-    b.querySelector('.fl-title').textContent=m.title;
-    b.querySelector('.fl-meta').textContent=m.date+(m.time?' · '+m.time:'')+' · '+m.cat;
-    b.addEventListener('click',()=>selectFlight(m.id));
-    document.getElementById('flight-list').appendChild(b);
+  function closeInfo(){const info=document.getElementById('flight-info');info.hidden=true;flightGrp=null;}
+  function stopAnim(){
+    if(flightAnim){cancelAnimationFrame(flightAnim.raf);flightAnim=null;}
   }
-  function selectFlight(id){
-    const m=MOVEMENTS.find(x=>x.id===id);if(!m)return;
-    flightSel=id;
+  function selectGroup(g){
+    flightGrp=g;stopAnim();
+    const meta=FLIGHT_GROUPS[g],col=FLIGHT_OP[meta.op].color;
+    const sorties=sortiesFor(g);
     const info=document.getElementById('flight-info');
     info.hidden=false;
     let ev='';
-    m.events.forEach(e=>{
+    (FLIGHT_EVENTS[g]||[]).forEach(e=>{
       const lk=EVENT_LINKS[e.link]?' <a href="#" data-fevent="'+e.link+'">'+EVENT_LINKS[e.link]+'</a>':'';
       ev+='<li>'+e.d+lk+'</li>';
     });
-    info.innerHTML='<p class="fi-meta op-'+m.op+'" style="font-weight:700">'+FLIGHT_OP[m.op].name.toUpperCase()+' · '+m.cat.toUpperCase()+'</p>'
+    let rows='';
+    sorties.forEach((m,i)=>{
+      rows+='<li><span>'+m.label+' — '+m.dshort+(m.time?', '+m.time:'')+'</span><button type="button" class="fl-play" data-play="'+i+'" aria-pressed="false">Replay</button></li>';
+    });
+    info.innerHTML='<p class="fi-meta op-'+meta.op+'" style="font-weight:700">'+FLIGHT_OP[meta.op].name.toUpperCase()+' · '+meta.cat.toUpperCase()+'</p>'
       +'<h3></h3>'
-      +'<p class="fi-meta"></p>'
-      +'<p class="fi-meta"></p>'
-      +(m.approx?'<p class="fi-src"></p>':'')
-      +'<ul>'+ev+'</ul>';
-    info.querySelector('h3').textContent=m.title;
-    const metas=info.querySelectorAll('.fi-meta');
-    metas[1].textContent=m.callsign+' · '+m.aircraft;
-    metas[2].textContent=m.date+(m.time?' · '+m.time:'');
-    if(m.approx)info.querySelector('.fi-src').textContent=m.source;
-    if(flightMap){
-      flightMap.fitBounds(L.polyline(m.path).getBounds(),{padding:[40,40],maxZoom:9});
+      +'<p class="fi-src"></p>'
+      +'<ul>'+ev+'</ul>'
+      +'<ul class="fi-sorties">'+rows+'</ul>'
+      +'<div class="fl-hud" id="fl-hud" hidden>'
+      +'<div class="hud-row"><span class="hud-time" id="hud-time"></span>'
+      +'<span class="hud-btns"><button type="button" class="hud-main" id="hud-play">Play</button>'
+      +'<button type="button" id="hud-speed">1×</button>'
+      +'<button type="button" id="hud-restart">Restart</button></span></div>'
+      +'<div class="hud-bar"><i id="hud-fill"></i></div>'
+      +'<p class="hud-note">Illustrative replay of an approximate track, not a precise reconstruction.</p></div>';
+    info.querySelector('h3').textContent=meta.title;
+    info.querySelector('.fi-src').textContent=meta.source;
+    info.querySelectorAll('.fl-play').forEach(b=>b.addEventListener('click',()=>{
+      info.querySelectorAll('.fl-play').forEach(x=>x.setAttribute('aria-pressed','false'));
+      b.setAttribute('aria-pressed','true');
+      playSortie(sorties[+b.getAttribute('data-play')],col);
+    }));
+    info.querySelector('[data-fevent]')&&info.querySelector('[data-fevent]').addEventListener('click',e=>{
+      e.preventDefault();openFlightEvent(e.currentTarget.getAttribute('data-fevent'));
+    });
+    if(flightMap&&sorties.length){
+      flightMap.fitBounds(L.polyline(sorties[0].path).getBounds(),{padding:[40,40],maxZoom:9});
     }
-    info.scrollIntoView({behavior:reduced?'auto':'smooth',block:'nearest'});
+  }
+  function playSortie(m,col){
+    stopAnim();
+    const hud=document.getElementById('fl-hud');
+    if(!hud)return;
+    hud.hidden=false;
+    // draw the animated sortie prominently
+    if(flightLayers){
+      flightLayers.eachLayer(l=>{if(l.remove)l.remove();});
+      const base=L.polyline(m.path,{color:col,weight:3,opacity:.35,dashArray:'6 6'}).addTo(flightLayers);
+      L.circleMarker(m.path[0],{radius:4,color:col,fillColor:'#fff',fillOpacity:1,weight:2}).addTo(flightLayers);
+      L.circleMarker(m.path[m.path.length-1],{radius:7,color:col,fillColor:col,fillOpacity:.9,weight:2}).addTo(flightLayers);
+      flightMap.fitBounds(base.getBounds(),{padding:[40,40],maxZoom:9});
+    }
+    // cumulative segment lengths
+    const segs=[];let total=0;
+    for(let i=1;i<m.path.length;i++){
+      const dx=(m.path[i][0]-m.path[i-1][0]),dy=(m.path[i][1]-m.path[i-1][1]);
+      const len=Math.sqrt(dx*dx+dy*dy);segs.push(len);total+=len;
+    }
+    const prog=L.polyline([m.path[0]],{color:col,weight:4,opacity:.95}).addTo(flightLayers);
+    const marker=L.circleMarker(m.path[0],{radius:8,color:'#fff',fillColor:col,fillOpacity:1,weight:3}).addTo(flightLayers);
+    const REPLAY=15000; // full track replays in 15 s at 1×
+    let speed=1,t0=null,elapsed=0,playing=true;
+    const timeEl=document.getElementById('hud-time'),fillEl=document.getElementById('hud-fill'),playBtn=document.getElementById('hud-play'),speedBtn=document.getElementById('hud-speed');
+    function fmtClock(mins){
+      if(!m.time||!/\\d{2}:\\d{2}/.test(m.time))return null;
+      const [h,mm]=m.time.split(':').map(Number);
+      const t=(h*60+mm+mins)%(24*60);
+      return String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0');
+    }
+    function paint(){
+      const t=Math.min(elapsed/REPLAY,1);
+      let dist=t*total,pt=m.path[0];
+      for(let i=0;i<segs.length;i++){
+        if(dist<=segs[i]||i===segs.length-1){
+          const f=segs[i]?dist/segs[i]:1;
+          pt=[m.path[i][0]+(m.path[i+1][0]-m.path[i][0])*f,m.path[i][1]+(m.path[i+1][1]-m.path[i][1])*f];
+          break;
+        }
+        dist-=segs[i];
+      }
+      marker.setLatLng(pt);
+      prog.setLatLngs(m.path.slice(0,1).concat(m.path.slice(1,Math.max(1,Math.round(t*(m.path.length-1))+1))));
+      const flown=t*m.dur;
+      const clock=fmtClock(flown);
+      timeEl.textContent=(clock?'Clock '+clock+' · ':'')+'T+'+String(Math.floor(flown/60)).padStart(2,'0')+':'+String(Math.round(flown%60)).padStart(2,'0')+' · '+Math.round(t*100)+'%';
+      fillEl.style.width=(t*100)+'%';
+    }
+    function frame(ts){
+      if(!playing)return;
+      if(t0===null)t0=ts;
+      elapsed=(ts-t0)*speed;
+      if(elapsed>=REPLAY){elapsed=REPLAY;paint();playBtn.textContent='Replay';playing=false;t0=null;return;}
+      paint();
+      flightAnim.raf=requestAnimationFrame(frame);
+    }
+    playBtn.onclick=()=>{
+      if(playing){playing=false;playBtn.textContent='Play';}
+      else if(elapsed>=REPLAY){elapsed=0;t0=null;playing=true;playBtn.textContent='Pause';flightAnim.raf=requestAnimationFrame(frame);}
+      else{playing=true;playBtn.textContent='Pause';t0=null;flightAnim.raf=requestAnimationFrame(frame);}
+    };
+    speedBtn.onclick=()=>{
+      speed=speed===1?2:speed===2?4:1;
+      speedBtn.textContent=speed+'×';
+    };
+    document.getElementById('hud-restart').onclick=()=>{stopAnim();playSortie(m,col);};
+    flightAnim={raf:requestAnimationFrame(frame),stop:()=>{playing=false;marker.remove();prog.remove();}};
+    paint();
   }
   function openFlightEvent(name){
     const id=EVENT_TARGET[name];if(!id)return;
@@ -1906,18 +2017,14 @@ Sincerely,
                :cards.find(c=>c.querySelector('h3').textContent.includes('YEMEN'));
     if(target)target.click();
   }
-  document.getElementById('flight-info').addEventListener('click',e=>{
-    const a=e.target.closest('[data-fevent]');if(!a)return;
-    e.preventDefault();
-    openFlightEvent(a.getAttribute('data-fevent'));
-  });
   document.querySelectorAll('.flight-filters button').forEach(b=>b.addEventListener('click',()=>{
     document.querySelectorAll('.flight-filters button').forEach(x=>x.setAttribute('aria-pressed','false'));
     b.setAttribute('aria-pressed','true');
-    flightFilter=b.getAttribute('data-fop');
-    drawFlights();
-    const info=document.getElementById('flight-info');info.hidden=true;flightSel=null;
+    flightOp=b.getAttribute('data-fop');
+    drawFlights();stopAnim();closeInfo();
   }));
+
+  
 
 
   function show(id,restore){
