@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Genocide-Free Cyprus — v135</title>
+<title>Genocide-Free Cyprus — v136</title>
 <style id="leaflet-css">/* required styles */
 
 .leaflet-pane,
@@ -929,13 +929,14 @@ svg.leaflet-image-layer.leaflet-interactive path {
   #flight-info .fi-sorties li{display:flex;align-items:center;justify-content:space-between;gap:.8rem;border-top:1px solid var(--line);padding:.45rem 0;margin:0}
   #flight-info .fi-sorties .fl-play{flex:none;font:inherit;font-size:.8rem;font-weight:700;color:var(--accent);background:none;border:1px solid var(--accent);border-radius:999px;padding:.2rem .8rem;cursor:pointer}
   #flight-info .fi-sorties .fl-play[aria-pressed="true"]{background:var(--accent);color:#fff}
-  .fl-hud{margin-top:.8rem;border:1px solid var(--line);border-radius:10px;background:#fff;padding:.7rem .9rem}
+  #flight-map-wrap{position:relative}
+  .fl-hud{position:absolute;left:.7rem;right:.7rem;bottom:.7rem;z-index:1100;border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,.96);padding:.55rem .8rem;box-shadow:0 2px 10px rgba(0,0,0,.12)}
   .fl-hud .hud-row{display:flex;align-items:center;justify-content:space-between;gap:.6rem;flex-wrap:wrap}
   .fl-hud .hud-time{font-weight:700;font-variant-numeric:tabular-nums}
   .fl-hud .hud-btns{display:flex;gap:.4rem}
   .fl-hud button{font:inherit;font-size:.82rem;font-weight:700;border:1px solid var(--line);border-radius:8px;background:var(--paper-raised);padding:.25rem .7rem;cursor:pointer}
   .fl-hud button.hud-main{background:var(--accent);border-color:var(--accent);color:#fff}
-  .fl-hud .hud-bar{height:6px;border-radius:3px;background:var(--line);margin-top:.6rem;overflow:hidden}
+  .fl-hud .hud-bar{height:6px;border-radius:3px;background:rgba(0,0,0,.12);margin-top:.5rem;overflow:hidden}
   .fl-hud .hud-bar i{display:block;height:100%;background:var(--accent);width:0}
   .fl-hud .hud-note{font-size:.78rem;color:var(--ink-soft);margin-top:.4rem}
   @media (max-width:600px){
@@ -1564,7 +1565,10 @@ svg.leaflet-image-layer.leaflet-interactive path {
         <button data-fop="UK" aria-pressed="false">UK</button>
       </div>
       <div class="flight-dates" id="flight-dates" role="group" aria-label="Filter by date"></div>
-      <div id="flight-map" role="img" aria-label="Map of military flights through Cyprus and the region"></div>
+      <div id="flight-map-wrap">
+        <div id="flight-map" role="img" aria-label="Map of military flights through Cyprus and the region"></div>
+        <div class="fl-hud" id="fl-hud" hidden></div>
+      </div>
       <div id="flight-info" hidden></div>
       <div id="flight-list" class="flight-list"></div>
     </div>
@@ -1935,7 +1939,7 @@ Sincerely,
       document.getElementById('flight-list').appendChild(b);
     });
   }
-  function closeInfo(){const info=document.getElementById('flight-info');info.hidden=true;flightGrp=null;}
+  function closeInfo(){const info=document.getElementById('flight-info');info.hidden=true;const h=document.getElementById('fl-hud');if(h)h.hidden=true;flightGrp=null;}
   function stopAnim(){
     if(flightAnim){cancelAnimationFrame(flightAnim.raf);flightAnim=null;}
   }
@@ -1958,14 +1962,7 @@ Sincerely,
       +'<h3></h3>'
       +'<p class="fi-src"></p>'
       +'<ul>'+ev+'</ul>'
-      +'<ul class="fi-sorties">'+rows+'</ul>'
-      +'<div class="fl-hud" id="fl-hud" hidden>'
-      +'<div class="hud-row"><span class="hud-time" id="hud-time"></span>'
-      +'<span class="hud-btns"><button type="button" class="hud-main" id="hud-play">Play</button>'
-      +'<button type="button" id="hud-speed">1×</button>'
-      +'<button type="button" id="hud-restart">Restart</button></span></div>'
-      +'<div class="hud-bar"><i id="hud-fill"></i></div>'
-      +'<p class="hud-note">Illustrative replay of an approximate track, not a precise reconstruction.</p></div>';
+      +'<ul class="fi-sorties">'+rows+'</ul>';
     info.querySelector('h3').textContent=meta.title;
     info.querySelector('.fi-src').textContent=meta.source;
     info.querySelectorAll('.fl-play').forEach(b=>b.addEventListener('click',()=>{
@@ -1973,6 +1970,7 @@ Sincerely,
       b.setAttribute('aria-pressed','true');
       playSortie(sorties[+b.getAttribute('data-play')],col);
     }));
+    prepHud(sorties[0],col);
     info.querySelector('[data-fevent]')&&info.querySelector('[data-fevent]').addEventListener('click',e=>{
       e.preventDefault();openFlightEvent(e.currentTarget.getAttribute('data-fevent'));
     });
@@ -1985,11 +1983,31 @@ Sincerely,
       html:'<svg viewBox="0 0 24 26" width="'+px+'" height="'+px+'" style="display:block;transform:rotate(0deg)">'
         +'<path d="M12 0 L13.6 8.2 L24 14.6 L24 17.4 L13.4 13.8 L12.9 20.2 L16.6 23.2 L16.6 25.2 L12 23.6 L7.4 25.2 L7.4 23.2 L11.1 20.2 L10.6 13.8 L0 17.4 L0 14.6 L10.4 8.2 Z" fill="'+color+'" stroke="#fff" stroke-width="1.1"/></svg>'});
   }
-  function playSortie(m,col){
+  function prepHud(m,col){
+    const hud=document.getElementById('fl-hud');
+    if(!hud)return;
+    stopAnim();
+    hud.hidden=false;
+    hud.innerHTML='<div class="hud-row"><span class="hud-time" id="hud-time">'+m.dl+(m.time?' · '+m.time:'')+'</span>'
+      +'<span class="hud-btns"><button type="button" class="hud-main" id="hud-play">Play</button>'
+      +'<button type="button" id="hud-speed">1×</button>'
+      +'<button type="button" id="hud-restart">Restart</button></span></div>'
+      +'<div class="hud-bar"><i id="hud-fill" style="width:0"></i></div>';
+    document.getElementById('hud-play').onclick=()=>playSortie(m,col,true);
+    document.getElementById('hud-speed').onclick=()=>{hudSpeed=hudSpeed===1?2:hudSpeed===2?4:1;document.getElementById('hud-speed').textContent=hudSpeed+'×';};
+    document.getElementById('hud-restart').onclick=()=>playSortie(m,col,true);
+    hud.dataset.grp=m.grp;hud.dataset.cs=m.cs;hud.dataset.date=m.date;hud.dataset.time=m.time;hud.dataset.dur=m.dur;hud.dataset.col=col;
+  }
+  let hudSpeed=1;
+  function playSortie(m,col,fromHud){
     stopAnim();
     const hud=document.getElementById('fl-hud');
     if(!hud)return;
     hud.hidden=false;
+    if(fromHud&&hud.dataset.grp===m.grp&&hud.dataset.date===m.date&&hud.dataset.time===m.time){
+      // rewire existing HUD buttons for this sortie
+      document.getElementById('hud-play').textContent='Pause';
+    }
     const meta=FLIGHT_GROUPS[m.grp];
     const px=meta&&meta.size==='large'?40:26;
     if(flightLayers){
@@ -2009,12 +2027,13 @@ Sincerely,
     const prog=L.polyline([m.path[0]],{color:col,weight:4,opacity:.95}).addTo(flightLayers);
     const marker=L.marker(m.path[0],{icon:planeIcon(px,col),zIndexOffset:1000}).addTo(flightLayers);
     const REPLAY=20000;
-    let speed=1,t0=null,elapsed=0,playing=true;
+    let speed=hudSpeed,t0=null,elapsed=0,base=0,playing=true;
     const timeEl=document.getElementById('hud-time'),fillEl=document.getElementById('hud-fill'),playBtn=document.getElementById('hud-play'),speedBtn=document.getElementById('hud-speed');
     function paint(){
       const t=Math.min(elapsed/REPLAY,1);
-      let dist=t*total,pt=m.path[0],ang=0;
+      let dist=t*total,pt=m.path[0],ang=0,segIdx=0;
       for(let i=0;i<segs.length;i++){
+        segIdx=i;
         if(dist<=segs[i]||i===segs.length-1){
           const f=segs[i]?dist/segs[i]:1;
           const a=m.path[i],b=m.path[i+1];
@@ -2027,8 +2046,6 @@ Sincerely,
       marker.setLatLng(pt);
       const el=marker.getElement();
       if(el){const svg=el.querySelector('svg');if(svg)svg.style.transform='rotate('+ang+'deg)';}
-      let segIdx=0;
-      for(let i=0;i<segs.length;i++){if(dist<=segs[i]){segIdx=i;break;}segIdx=i;}
       prog.setLatLngs(m.path.slice(0,segIdx+1).concat([pt]));
       const flown=t*m.dur;
       let clock=null;
@@ -2044,22 +2061,22 @@ Sincerely,
     }
     function frame(ts){
       if(!playing)return;
-      if(t0===null)t0=ts;
-      elapsed=(ts-t0)*speed;
+      if(t0===null){t0=ts;base=elapsed;}
+      elapsed=base+(ts-t0)*speed;
       if(elapsed>=REPLAY){elapsed=REPLAY;paint();playBtn.textContent='Replay';playing=false;t0=null;return;}
       paint();
       flightAnim.raf=requestAnimationFrame(frame);
     }
     playBtn.onclick=()=>{
       if(playing){playing=false;playBtn.textContent='Play';}
-      else if(elapsed>=REPLAY){elapsed=0;t0=null;playing=true;playBtn.textContent='Pause';flightAnim.raf=requestAnimationFrame(frame);}
+      else if(elapsed>=REPLAY){elapsed=0;base=0;t0=null;playing=true;playBtn.textContent='Pause';flightAnim.raf=requestAnimationFrame(frame);}
       else{playing=true;playBtn.textContent='Pause';t0=null;flightAnim.raf=requestAnimationFrame(frame);}
     };
     speedBtn.onclick=()=>{
-      speed=speed===1?2:speed===2?4:1;
+      hudSpeed=speed=speed===1?2:speed===2?4:1;
       speedBtn.textContent=speed+'×';
     };
-    document.getElementById('hud-restart').onclick=()=>{stopAnim();playSortie(m,col);};
+    document.getElementById('hud-restart').onclick=()=>{stopAnim();playSortie(m,col,true);};
     flightAnim={raf:requestAnimationFrame(frame),stop:()=>{playing=false;marker.remove();prog.remove();}};
     paint();
   }
