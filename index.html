@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Genocide-Free Cyprus — v137</title>
+<title>Genocide-Free Cyprus — v138</title>
 <style id="leaflet-css">/* required styles */
 
 .leaflet-pane,
@@ -2066,7 +2066,7 @@ Sincerely,
           const f=segs[i]?dist/segs[i]:1;
           const a=m.path[i],b=m.path[i+1];
           pt=[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f];
-          ang=Math.atan2(-(b[1]-a[1]),b[0]-a[0])*180/Math.PI+90;
+          ang=Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI;
           break;
         }
         dist-=segs[i];
