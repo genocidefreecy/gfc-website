@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Genocide-Free Cyprus — v132</title>
+<title>Genocide-Free Cyprus — v133</title>
 <style id="leaflet-css">/* required styles */
 
 .leaflet-pane,
@@ -1809,25 +1809,25 @@ Sincerely,
 // ================= FLIGHT LOG =================
   const FLIGHT_OP={IL:{name:'Israeli',color:'#B30C0D'},US:{name:'US',color:'#1F5FA8'},UK:{name:'UK',color:'#3F6F46'}};
   const FLIGHT_GROUPS={
-    g280:{title:'IAI G280 surveillance flights',op:'IL',cat:'Surveillance',
+    g280:{title:'IAI G280 surveillance flights',op:'IL',cat:'Surveillance',size:'small',
       source:'Approximate tracks from ADS-B captures via Flightradar24'},
-    kc46a:{title:'KC-46A “Gideon” to Paphos',op:'IL',cat:'Refuelling',
+    kc46a:{title:'KC-46A “Gideon” to Paphos',op:'IL',cat:'Refuelling',size:'large',
       source:'Approximate track from ADS-B captures, as reported by Declassified UK'},
-    voyager:{title:'RAF Voyager refuelling corridor',op:'UK',cat:'Refuelling',
+    voyager:{title:'RAF Voyager refuelling corridor',op:'UK',cat:'Refuelling',size:'large',
       source:'Approximate corridor from published ADS-B reporting by Declassified UK'}
   };
   const MOVEMENTS=[
-    {grp:'g280',callsign:'BDK01',date:'16 November 2026',dshort:'16 Nov',time:'05:04 UTC',dur:120,
+    {grp:'g280',callsign:'BDK01',date:'16 November 2026',dshort:'16 Nov',dl:'16 Nov 2026',time:'05:04 UTC',dur:120,
      label:'Sortie 1 · morning orbit',path:[[34.875,33.625],[34.72,33.72],[34.52,33.86],[34.38,33.98],[34.30,34.10],[34.36,34.22],[34.52,34.18],[34.68,34.00],[34.78,33.82],[34.875,33.625]]},
-    {grp:'g280',callsign:'BDK02',date:'16 November 2026',dshort:'16 Nov',time:'10:48 UTC',dur:120,
+    {grp:'g280',callsign:'BDK02',date:'16 November 2026',dshort:'16 Nov',dl:'16 Nov 2026',time:'10:48 UTC',dur:120,
      label:'Sortie 2 · midday orbit',path:[[34.875,33.625],[34.70,33.66],[34.48,33.72],[34.32,33.80],[34.24,33.94],[34.30,34.08],[34.48,34.12],[34.66,34.04],[34.80,33.84],[34.875,33.625]]},
-    {grp:'g280',callsign:'BDK01',date:'17 November 2026',dshort:'17 Nov',time:'05:24 UTC',dur:120,
+    {grp:'g280',callsign:'BDK01',date:'17 November 2026',dshort:'17 Nov',dl:'17 Nov 2026',time:'05:24 UTC',dur:120,
      label:'Sortie 3 · morning orbit',path:[[34.875,33.625],[34.74,33.76],[34.56,33.90],[34.42,34.04],[34.38,34.18],[34.48,34.28],[34.64,34.22],[34.76,34.02],[34.84,33.82],[34.875,33.625]]},
-    {grp:'g280',callsign:'BDK02',date:'17 November 2026',dshort:'17 Nov',time:'10:26 UTC',dur:120,
+    {grp:'g280',callsign:'BDK02',date:'17 November 2026',dshort:'17 Nov',dl:'17 Nov 2026',time:'10:26 UTC',dur:120,
      label:'Sortie 4 · midday orbit',path:[[34.875,33.625],[34.68,33.70],[34.44,33.78],[34.26,33.90],[34.20,34.06],[34.30,34.20],[34.50,34.24],[34.70,34.12],[34.82,33.88],[34.875,33.625]]},
-    {grp:'kc46a',callsign:'IAF KC-46A “Gideon”',date:'13 October 2026',dshort:'13 Oct',time:'',dur:40,
+    {grp:'kc46a',callsign:'IAF KC-46A “Gideon”',date:'13 October 2026',dshort:'13 Oct',dl:'13 Oct 2026',time:'',dur:40,
      label:'Larnaca to Paphos, transponder largely dark',path:[[34.875,33.625],[34.80,33.40],[34.72,33.05],[34.66,32.75],[34.675,32.476]]},
-    {grp:'voyager',callsign:'RAF Voyager',date:'7 November 2026',dshort:'7 Nov',time:'ongoing pattern',dur:180,
+    {grp:'voyager',callsign:'RAF Voyager',date:'7 November 2026',dshort:'7 Nov',dl:'7 Nov 2026',time:'ongoing pattern',dur:180,
      label:'Akrotiri to the Levant coast refuelling corridor',path:[[34.592,33.023],[34.55,33.60],[34.58,34.40],[34.66,35.20],[34.72,35.90]]}
   ];
   const FLIGHT_EVENTS={
@@ -1940,12 +1940,18 @@ Sincerely,
       flightMap.fitBounds(L.polyline(sorties[0].path).getBounds(),{padding:[40,40],maxZoom:9});
     }
   }
+  function planeIcon(px,color){
+    return L.divIcon({className:'fl-plane',iconSize:[px,px],iconAnchor:[px/2,px/2],
+      html:'<svg viewBox="0 0 24 26" width="'+px+'" height="'+px+'" style="display:block;transform:rotate(0deg)">'
+        +'<path d="M12 0 L13.6 8.2 L24 14.6 L24 17.4 L13.4 13.8 L12.9 20.2 L16.6 23.2 L16.6 25.2 L12 23.6 L7.4 25.2 L7.4 23.2 L11.1 20.2 L10.6 13.8 L0 17.4 L0 14.6 L10.4 8.2 Z" fill="'+color+'" stroke="#fff" stroke-width="1.1"/></svg>'});
+  }
   function playSortie(m,col){
     stopAnim();
     const hud=document.getElementById('fl-hud');
     if(!hud)return;
     hud.hidden=false;
-    // draw the animated sortie prominently
+    const meta=FLIGHT_GROUPS[m.grp];
+    const px=meta&&meta.size==='large'?40:26;
     if(flightLayers){
       flightLayers.eachLayer(l=>{if(l.remove)l.remove();});
       const base=L.polyline(m.path,{color:col,weight:3,opacity:.35,dashArray:'6 6'}).addTo(flightLayers);
@@ -1953,39 +1959,43 @@ Sincerely,
       L.circleMarker(m.path[m.path.length-1],{radius:7,color:col,fillColor:col,fillOpacity:.9,weight:2}).addTo(flightLayers);
       flightMap.fitBounds(base.getBounds(),{padding:[40,40],maxZoom:9});
     }
-    // cumulative segment lengths
     const segs=[];let total=0;
     for(let i=1;i<m.path.length;i++){
       const dx=(m.path[i][0]-m.path[i-1][0]),dy=(m.path[i][1]-m.path[i-1][1]);
       const len=Math.sqrt(dx*dx+dy*dy);segs.push(len);total+=len;
     }
     const prog=L.polyline([m.path[0]],{color:col,weight:4,opacity:.95}).addTo(flightLayers);
-    const marker=L.circleMarker(m.path[0],{radius:8,color:'#fff',fillColor:col,fillOpacity:1,weight:3}).addTo(flightLayers);
-    const REPLAY=15000; // full track replays in 15 s at 1×
+    const marker=L.marker(m.path[0],{icon:planeIcon(px,col),zIndexOffset:1000}).addTo(flightLayers);
+    const REPLAY=15000;
     let speed=1,t0=null,elapsed=0,playing=true;
     const timeEl=document.getElementById('hud-time'),fillEl=document.getElementById('hud-fill'),playBtn=document.getElementById('hud-play'),speedBtn=document.getElementById('hud-speed');
-    function fmtClock(mins){
-      if(!m.time||!/\\d{2}:\\d{2}/.test(m.time))return null;
-      const [h,mm]=m.time.split(':').map(Number);
-      const t=(h*60+mm+mins)%(24*60);
-      return String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0');
-    }
     function paint(){
       const t=Math.min(elapsed/REPLAY,1);
-      let dist=t*total,pt=m.path[0];
+      let dist=t*total,pt=m.path[0],ang=0;
       for(let i=0;i<segs.length;i++){
         if(dist<=segs[i]||i===segs.length-1){
           const f=segs[i]?dist/segs[i]:1;
-          pt=[m.path[i][0]+(m.path[i+1][0]-m.path[i][0])*f,m.path[i][1]+(m.path[i+1][1]-m.path[i][1])*f];
+          const a=m.path[i],b=m.path[i+1];
+          pt=[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f];
+          ang=Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI+90;
           break;
         }
         dist-=segs[i];
       }
       marker.setLatLng(pt);
+      const el=marker.getElement();
+      if(el){const svg=el.querySelector('svg');if(svg)svg.style.transform='rotate('+ang+'deg)';}
       prog.setLatLngs(m.path.slice(0,1).concat(m.path.slice(1,Math.max(1,Math.round(t*(m.path.length-1))+1))));
       const flown=t*m.dur;
-      const clock=fmtClock(flown);
-      timeEl.textContent=(clock?'Clock '+clock+' · ':'')+'T+'+String(Math.floor(flown/60)).padStart(2,'0')+':'+String(Math.round(flown%60)).padStart(2,'0')+' · '+Math.round(t*100)+'%';
+      let clock=null;
+      if(m.time){
+        const hm=m.time.match(/(\d{1,2}):(\d{2})/);
+        if(hm){
+          const tmin=(+hm[1])*60+(+hm[2])+flown;
+          clock=String(Math.floor(tmin/60)%24).padStart(2,'0')+':'+String(Math.round(tmin%60)).padStart(2,'0');
+        }
+      }
+      timeEl.textContent=m.dl+' · '+(clock?clock+' UTC · ':'')+'T+'+String(Math.floor(flown/60)).padStart(2,'0')+':'+String(Math.round(flown%60)).padStart(2,'0')+' · '+Math.round(t*100)+'%';
       fillEl.style.width=(t*100)+'%';
     }
     function frame(ts){
