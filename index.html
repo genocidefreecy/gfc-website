@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Genocide-Free Cyprus — v140</title>
+<title>Genocide-Free Cyprus — v141</title>
 <style id="leaflet-css">/* required styles */
 
 .leaflet-pane,
@@ -939,12 +939,24 @@ svg.leaflet-image-layer.leaflet-interactive path {
   .fl-hud .hud-bar{height:6px;border-radius:3px;background:rgba(0,0,0,.12);margin-top:.5rem;overflow:hidden}
   .fl-hud .hud-bar i{display:block;height:100%;background:var(--accent);width:0}
   .fl-hud .hud-note{font-size:.78rem;color:var(--ink-soft);margin-top:.4rem}
+  .fl-ac{position:absolute;top:.7rem;right:.7rem;z-index:1100;width:16.5rem;max-height:calc(100% - 7.5rem);overflow:auto;border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,.96);padding:.6rem .75rem;box-shadow:0 2px 10px rgba(0,0,0,.12);font-size:.86rem}
+  .fl-ac .flac-hd{display:flex;align-items:flex-start;justify-content:space-between;gap:.5rem}
+  .fl-ac h4{margin:0;font-size:.95rem;line-height:1.25}
+  .fl-ac .flac-x{flex:none;font:inherit;font-size:.95rem;line-height:1;border:1px solid var(--line);border-radius:8px;background:var(--paper-raised);padding:.15rem .45rem;cursor:pointer;color:var(--ink-soft)}
+  .fl-ac .flac-op{margin:.2rem 0 0;font-weight:700;font-size:.74rem;letter-spacing:.02em}
+  .fl-ac .flac-unit{margin:.5rem 0 0;padding:.45rem .55rem;background:var(--paper-raised);border-left:3px solid var(--accent);border-radius:6px}
+  .fl-ac .flac-unit b{display:block;font-size:.84rem}
+  .fl-ac .flac-unit .flac-base{display:block;font-size:.78rem;color:var(--ink-soft);margin-top:.1rem}
+  .fl-ac .flac-unit p{margin:.3rem 0 0;font-size:.82rem}
+  .fl-ac .flac-caps{margin:.55rem 0 0;color:var(--ink-soft);font-size:.82rem}
   @media (max-width:600px){
     #page-flights .wrap{padding:0}
     .fl-hud{left:.4rem;right:.4rem;bottom:.4rem;padding:.3rem .5rem}
     .fl-hud .hud-time{font-size:.72rem}
     .fl-hud button{font-size:.72rem;padding:.15rem .5rem}
     .fl-hud .hud-bar{height:4px;margin-top:.35rem}
+    .fl-ac{left:.4rem;right:.4rem;top:.4rem;width:auto;max-height:44%;padding:.4rem .55rem;font-size:.8rem}
+    .fl-ac .flac-unit p,.fl-ac .flac-caps{font-size:.78rem}
     #page-flights #flight-map{height:48vh;min-height:16rem;width:100vw;margin-left:calc(50% - 50vw);border-radius:0;border-left:none;border-right:none}
     #page-flights #flight-info{margin:1rem 0 0}
     #page-flights .flight-list{margin:.8rem 0 0}
@@ -1572,6 +1584,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
       <div id="flight-map-wrap">
         <div id="flight-map" role="img" aria-label="Map of military flights through Cyprus and the region"></div>
         <div class="fl-hud" id="fl-hud" hidden></div>
+        <div class="fl-ac" id="fl-ac" hidden></div>
       </div>
       <div id="flight-info" hidden></div>
       <div id="flight-list" class="flight-list"></div>
@@ -1832,6 +1845,22 @@ Sincerely,
     u2:{title:'U-2S Dragon Lady transits and Cyprus sortie',op:'US',cat:'Surveillance',size:'small',
       source:'Recorded ADS-B tracks via Flightradar24 (US Air Force serial 80-1074, Lockheed U-2S). The 8 December export carries callsign SCRCH11; the other two carry none.'}
   };
+  const AIRCRAFT_INFO={
+    g280:{type:'IAI G280',op:'Israeli Air Force',unit:null,
+      caps:'A long-range twin-engine business jet adapted for special-mission work: high cruise ceiling, long endurance and cabin room for sensor, communications and intelligence fits. The unit flying the aircraft tracked here (registration 4X-WIS) is not publicly confirmed.'},
+    u2:{type:'Lockheed U-2S Dragon Lady',op:'US Air Force',
+      unit:{name:'9th Reconnaissance Wing',base:'Beale AFB, California · forward-deploys to RAF Fairford, UK',
+        role:'The only wing that flies the U-2. Its single-seat aircraft cruise above 70,000 ft on imagery and signals-intelligence sorties, pilots wearing full pressure suits; the Fairford detachment puts the Eastern Mediterranean within reach of a single flight.'},
+      caps:'Ceiling above 70,000 ft · endurance beyond 10 hours with aerial refuelling · interchangeable imagery and SIGINT payloads'},
+    kc46a:{type:'Boeing KC-46A Pegasus “Gideon”',op:'Israeli Air Force',
+      unit:{name:'Squadron 46',base:'Nevatim Airbase, Israel',
+        role:'Israel’s new-generation tanker force: the first of six KC-46As delivered in May 2026, flown to refuel strike aircraft far beyond Israel’s borders.'},
+      caps:'Refuels both boom and probe-equipped aircraft · 360° remote vision system for the boom operator · carries cargo, troops or a medical configuration'},
+    voyager:{type:'Airbus Voyager KC3 (A330 MRTT)',op:'Royal Air Force',
+      unit:{name:'No. 10 and No. 101 Squadrons',base:'RAF Brize Norton, UK',
+        role:'The RAF’s air-to-air refuelling and strategic transport force: it tops up UK and coalition fast jets in flight and moves personnel and cargo worldwide.'},
+      caps:'Underwing hose-and-drogue refuelling for fast jets · strategic transport of troops and cargo · long-range endurance of the A330 airframe'}
+  };
   const MOVEMENTS=[
     {grp:'g280',callsign:'BDK01',date:'16 November 2026',dshort:'16 Nov',dl:'16 Nov 2026',time:'05:04 UTC',dur:120,
      label:'Sortie 1 · morning orbit',path:[[34.875,33.625],[34.72,33.72],[34.52,33.86],[34.38,33.98],[34.30,34.10],[34.36,34.22],[34.52,34.18],[34.68,34.00],[34.78,33.82],[34.875,33.625]]},
@@ -1963,7 +1992,7 @@ Sincerely,
       return ta-tb;
     });
   }
-  function closeInfo(){const info=document.getElementById('flight-info');info.hidden=true;const h=document.getElementById('fl-hud');if(h)h.hidden=true;flightGrp=null;}
+  function closeInfo(){const info=document.getElementById('flight-info');info.hidden=true;const h=document.getElementById('fl-hud');if(h)h.hidden=true;const ac=document.getElementById('fl-ac');if(ac)ac.hidden=true;flightGrp=null;}
   function stopAnim(){
     if(flightAnim){cancelAnimationFrame(flightAnim.raf);flightAnim=null;}
   }
@@ -1995,6 +2024,23 @@ Sincerely,
       playSortie(sorties[+b.getAttribute('data-play')],col);
     }));
     prepHud(sorties[0],col);
+    const ac=document.getElementById('fl-ac');
+    const ai=AIRCRAFT_INFO[g]||{};
+    let ah='<div class="flac-hd"><h4></h4><button type="button" class="flac-x" aria-label="Close aircraft details">×</button></div><p class="flac-op"></p>';
+    if(ai.unit)ah+='<div class="flac-unit"><b></b><span class="flac-base"></span><p></p></div>';
+    ah+='<p class="flac-caps"></p>';
+    ac.innerHTML=ah;
+    ac.querySelector('h4').textContent=ai.type||meta.title;
+    ac.querySelector('.flac-op').textContent=ai.op||FLIGHT_OP[meta.op].name;
+    if(ai.unit){
+      const u=ac.querySelector('.flac-unit');
+      u.querySelector('b').textContent=ai.unit.name;
+      u.querySelector('.flac-base').textContent=ai.unit.base;
+      u.querySelector('p').textContent=ai.unit.role;
+    }
+    ac.querySelector('.flac-caps').textContent=ai.caps||'';
+    ac.querySelector('.flac-x').addEventListener('click',()=>{ac.hidden=true;});
+    ac.hidden=false;
     info.querySelector('[data-fevent]')&&info.querySelector('[data-fevent]').addEventListener('click',e=>{
       e.preventDefault();openFlightEvent(e.currentTarget.getAttribute('data-fevent'));
     });
