@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Genocide-Free Cyprus — v142</title>
+<title>Genocide-Free Cyprus — v143</title>
 <style id="leaflet-css">/* required styles */
 
 .leaflet-pane,
@@ -951,6 +951,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
   .fl-ac .flac-caps{margin:.55rem 0 0;color:var(--ink-soft);font-size:.82rem}
   .fl-ac .flac-img{display:block;width:100%;height:6.2rem;object-fit:cover;border-radius:8px;margin:.5rem 0 0;border:1px solid var(--line)}
   .fl-ac .flac-credit{margin:.25rem 0 0;font-size:.68rem;color:var(--ink-soft)}
+  .fl-ac .flac-chev{display:none}
   @media (max-width:600px){
     #page-flights .wrap{padding:0}
     .fl-hud{left:.4rem;right:.4rem;bottom:.4rem;padding:.3rem .5rem}
@@ -960,6 +961,11 @@ svg.leaflet-image-layer.leaflet-interactive path {
     .fl-ac{left:.4rem;right:.4rem;top:.4rem;width:auto;max-height:44%;padding:.4rem .55rem;font-size:.8rem}
     .fl-ac .flac-unit p,.fl-ac .flac-caps{font-size:.78rem}
     .fl-ac .flac-img{height:4.6rem}
+    .fl-ac .flac-chev{display:inline;flex:none;color:var(--ink-soft);font-size:.85rem;margin:0 .1rem 0 auto}
+    .fl-ac .flac-hd{cursor:pointer}
+    .fl-ac .flac-hd h4{flex:1}
+    .fl-ac.flac-folded{padding:.35rem .55rem;max-height:none}
+    .fl-ac.flac-folded .flac-body{display:none}
     #page-flights #flight-map{height:48vh;min-height:16rem;width:100vw;margin-left:calc(50% - 50vw);border-radius:0;border-left:none;border-right:none}
     #page-flights #flight-info{margin:1rem 0 0}
     #page-flights .flight-list{margin:.8rem 0 0}
@@ -2029,10 +2035,11 @@ Sincerely,
     prepHud(sorties[0],col);
     const ac=document.getElementById('fl-ac');
     const ai=AIRCRAFT_INFO[g]||{};
-    let ah='<div class="flac-hd"><h4></h4><button type="button" class="flac-x" aria-label="Close aircraft details">×</button></div><p class="flac-op"></p>';
+    let ah='<div class="flac-hd"><h4></h4><span class="flac-chev" aria-hidden="true">▾</span><button type="button" class="flac-x" aria-label="Close aircraft details">×</button></div><div class="flac-body"><p class="flac-op"></p>';
     if(ai.img)ah+='<img class="flac-img" alt=""><p class="flac-credit"></p>';
     if(ai.unit)ah+='<div class="flac-unit"><b></b><span class="flac-base"></span><p></p></div>';
     ah+='<p class="flac-caps"></p>';
+    ah+='</div>';
     ac.innerHTML=ah;
     ac.querySelector('h4').textContent=ai.type||meta.title;
     ac.querySelector('.flac-op').textContent=ai.op||FLIGHT_OP[meta.op].name;
@@ -2045,6 +2052,12 @@ Sincerely,
     if(ai.img){ac.querySelector('.flac-img').src=ai.img;ac.querySelector('.flac-credit').textContent=ai.credit;}
     ac.querySelector('.flac-caps').textContent=ai.caps||'';
     ac.querySelector('.flac-x').addEventListener('click',()=>{ac.hidden=true;});
+    ac.querySelector('.flac-hd').addEventListener('click',e=>{
+      if(e.target.closest('.flac-x'))return;
+      const folded=ac.classList.toggle('flac-folded');
+      ac.querySelector('.flac-chev').textContent=folded?'▸':'▾';
+    });
+    if(window.matchMedia('(max-width:600px)').matches){ac.classList.add('flac-folded');ac.querySelector('.flac-chev').textContent='▸';}
     ac.hidden=false;
     info.querySelector('[data-fevent]')&&info.querySelector('[data-fevent]').addEventListener('click',e=>{
       e.preventDefault();openFlightEvent(e.currentTarget.getAttribute('data-fevent'));
