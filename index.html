@@ -1000,9 +1000,10 @@ svg.leaflet-image-layer.leaflet-interactive path {
   .fs-row-head{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap}
   .fs-row-span{color:var(--ink-soft);font-size:.85rem}
   .fs-row-nums{color:var(--ink-soft);font-size:.88rem;margin-top:.2rem}
-  .fs-map{display:inline-block;margin:1.1rem .9rem .2rem 0;font:inherit;font-weight:700;font-size:.92rem;background:var(--accent);color:#fff;border:none;border-radius:999px;padding:.5rem 1.2rem;cursor:pointer}
+  .fs-actions{display:flex;flex-wrap:wrap;align-items:center;gap:1.6rem;margin-top:1.1rem}
+  .fs-map{font:inherit;font-weight:700;font-size:.92rem;background:var(--accent);color:#fff;border:none;border-radius:999px;padding:.5rem 1.2rem;cursor:pointer}
   .fl-back{margin:.9rem 0 0;font:inherit;font-size:.85rem;background:none;border:none;color:var(--accent);cursor:pointer;padding:0}
-  .fs-countries{display:block;margin:.9rem 0 0;font:inherit;font-weight:700;font-size:.92rem;background:none;border:none;color:var(--accent);cursor:pointer;padding:0}
+  .fs-countries{font:inherit;font-weight:700;font-size:.92rem;background:none;border:none;color:var(--accent);cursor:pointer;padding:0}
   .fc-note{color:var(--ink-soft);font-size:.85rem;margin:.4rem 0 .8rem;max-width:64ch}
   .fvs{margin:.9rem 0 0}
   .fvs-label{font-size:.78rem;color:var(--ink-soft);margin:0 0 .35rem}
@@ -2255,8 +2256,8 @@ Sincerely,
         +'<div class="fs-row-nums">'+p.sorties+' sortie'+(p.sorties===1?'':'s')+' \u00b7 '+flightFmtH(p.mins)+' \u00b7 '+flightFmtKm(p.km)+(p.approx?' \u00b7 partly approximate tracks':'')+'</div>'
         +'</div>';
     });
-    html+='<button type="button" class="fs-map" id="fs-map">See these flights on the map \u2192</button>';
-    if(op==='IL')html+='<button type="button" class="fs-countries" id="fs-countries">Where they fly: countries visited \u2192</button>';
+    html+='<div class="fs-actions"><button type="button" class="fs-map" id="fs-map">See these flights on the map \u2192</button>'
+      +(op==='IL'?'<button type="button" class="fs-countries" id="fs-countries">Where they fly: countries visited \u2192</button>':'')+'</div>';
     flightStatsBox.innerHTML=html;
     document.getElementById('fs-back').addEventListener('click',()=>{renderFlightOverview();flightSetView('overview');});
     document.getElementById('fs-map').addEventListener('click',()=>{showFlightMap(op);});
